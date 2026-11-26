@@ -1,0 +1,110 @@
+[
+  {
+    "_id": "TV-SAMSUNG-55",
+    "nombre": "Samsung Smart TV 55\"",
+    "categoria": "Televisores",
+    "precio_centavos": 1599900,
+    "atributos": {
+      "pulgadas": 55
+    }
+  },
+  {
+    "_id": "TV-LG-65",
+    "nombre": "LG OLED TV 65\"",
+    "categoria": "Televisores",
+    "precio_centavos": 2899900,
+    "atributos": {
+      "pulgadas": 65
+    }
+  },
+  {
+    "_id": "CEL-IPHONE-15",
+    "nombre": "iPhone 15 128GB",
+    "categoria": "Smartphones",
+    "precio_centavos": 2199900,
+    "atributos": {
+      "capacidad_gb": 128
+    }
+  },
+  {
+    "_id": "CEL-SAMSUNG-S24",
+    "nombre": "Samsung Galaxy S24",
+    "categoria": "Smartphones",
+    "precio_centavos": 1749900,
+    "atributos": {
+      "familia": "Galaxy"
+    }
+  },
+  {
+    "_id": "LAP-DELL-5530",
+    "nombre": "Dell Inspiron 15 5530",
+    "categoria": "Computadoras",
+    "precio_centavos": 1799900,
+    "atributos": {
+      "modelo": "5530"
+    }
+  },
+  {
+    "_id": "CAM-POLO-M",
+    "nombre": "Camisa Polo Caballero M",
+    "categoria": "Caballeros",
+    "precio_centavos": 69900,
+    "atributos": {
+      "talla": "M"
+    }
+  },
+  {
+    "_id": "PANT-SLIM-32",
+    "nombre": "Pantalón Slim Fit 32",
+    "categoria": "Caballeros",
+    "precio_centavos": 84900,
+    "atributos": {
+      "talla": "32"
+    }
+  },
+  {
+    "_id": "VEST-DAMA-M",
+    "nombre": "Vestido Casual Dama M",
+    "categoria": "Damas",
+    "precio_centavos": 99900,
+    "atributos": {
+      "talla": "M"
+    }
+  },
+  {
+    "_id": "SOFA-3P-GRS",
+    "nombre": "Sofá 3 plazas Gris",
+    "categoria": "Sala",
+    "precio_centavos": 849900,
+    "atributos": {
+      "plazas": 3
+    }
+  },
+  {
+    "_id": "CAMA-QUEEN-BLN",
+    "nombre": "Base + Colchón Queen Blanco",
+    "categoria": "Recámara",
+    "precio_centavos": 1299900,
+    "atributos": {
+      "tamano": "Queen"
+    }
+  },
+  {
+    "_id": "BICI-MNTÑA-26",
+    "nombre": "Bicicleta de Montaña R26",
+    "categoria": "Deportes",
+    "precio_centavos": 429900,
+    "atributos": {
+      "rodada": 26
+    }
+  },
+  {
+    "_id": "COLCH-YOGA-6MM",
+    "nombre": "Colchoneta Yoga 6mm",
+    "categoria": "Gym y Fitness",
+    "precio_centavos": 39900,
+    "atributos": {
+      "espesor_mm": 6
+    }
+  }
+]
