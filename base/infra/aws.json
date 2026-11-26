@@ -1,0 +1,455 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "La Liver Poolga - tres nodos EC2 con almacenamiento local",
+  "Parameters": {
+    "AdminCIDR": {
+      "Type": "String",
+      "AllowedPattern": "[0-9.]+/32"
+    },
+    "DemoCIDR": {
+      "Type": "String",
+      "AllowedPattern": "[0-9.]+/[0-9]+"
+    },
+    "Llave": {
+      "Type": "AWS::EC2::KeyPair::KeyName"
+    },
+    "Tipo": {
+      "Type": "String",
+      "Default": "t3.micro",
+      "AllowedValues": [
+        "t3.micro",
+        "t3.small"
+      ]
+    },
+    "Imagen": {
+      "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
+      "Default": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+    }
+  },
+  "Resources": {
+    "Vpc": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.64.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true
+      }
+    },
+    "Gateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {}
+    },
+    "Attach": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "InternetGatewayId": {
+          "Ref": "Gateway"
+        }
+      }
+    },
+    "Subnet": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "CidrBlock": "10.64.1.0/24",
+        "MapPublicIpOnLaunch": true
+      }
+    },
+    "Routes": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        }
+      }
+    },
+    "InternetRoute": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "Routes"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "Gateway"
+        }
+      },
+      "DependsOn": "Attach"
+    },
+    "Assoc": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Subnet"
+        },
+        "RouteTableId": {
+          "Ref": "Routes"
+        }
+      }
+    },
+    "CatalogoSG": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "GroupDescription": "Catalogo",
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIp": {
+              "Ref": "AdminCIDR"
+            }
+          },
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": {
+              "Ref": "DemoCIDR"
+            }
+          }
+        ]
+      }
+    },
+    "Catalogo": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "InstanceType": {
+          "Ref": "Tipo"
+        },
+        "ImageId": {
+          "Ref": "Imagen"
+        },
+        "KeyName": {
+          "Ref": "Llave"
+        },
+        "SubnetId": {
+          "Ref": "Subnet"
+        },
+        "PrivateIpAddress": "10.64.1.11",
+        "SecurityGroupIds": [
+          {
+            "Fn::GetAtt": [
+              "CatalogoSG",
+              "GroupId"
+            ]
+          }
+        ],
+        "MetadataOptions": {
+          "HttpTokens": "required"
+        },
+        "CreditSpecification": {
+          "CPUCredits": "standard"
+        },
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "VolumeSize": 12,
+              "VolumeType": "gp3",
+              "Encrypted": true,
+              "DeleteOnTermination": true
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "poolga-catalogo"
+          }
+        ],
+        "UserData": {
+          "Fn::Base64": "#!/bin/bash\nset -eu\nfallocate -l 1G /swapfile\nchmod 600 /swapfile\nmkswap /swapfile\nswapon /swapfile\necho '/swapfile swap swap defaults 0 0' >> /etc/fstab\ndnf install -y docker\nsystemctl enable --now docker\nmkdir -p /usr/local/lib/docker/cli-plugins\ncurl -fsSL --retry 3 https://github.com/docker/compose/releases/download/v2.39.1/docker-compose-linux-x86_64 -o /usr/local/lib/docker/cli-plugins/docker-compose\nchmod +x /usr/local/lib/docker/cli-plugins/docker-compose\ndocker compose version\n"
+        }
+      },
+      "DependsOn": [
+        "Assoc",
+        "InternetRoute"
+      ]
+    },
+    "CarritoSG": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "GroupDescription": "Carrito",
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIp": {
+              "Ref": "AdminCIDR"
+            }
+          }
+        ]
+      }
+    },
+    "Carrito": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "InstanceType": {
+          "Ref": "Tipo"
+        },
+        "ImageId": {
+          "Ref": "Imagen"
+        },
+        "KeyName": {
+          "Ref": "Llave"
+        },
+        "SubnetId": {
+          "Ref": "Subnet"
+        },
+        "PrivateIpAddress": "10.64.1.12",
+        "SecurityGroupIds": [
+          {
+            "Fn::GetAtt": [
+              "CarritoSG",
+              "GroupId"
+            ]
+          }
+        ],
+        "MetadataOptions": {
+          "HttpTokens": "required"
+        },
+        "CreditSpecification": {
+          "CPUCredits": "standard"
+        },
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "VolumeSize": 12,
+              "VolumeType": "gp3",
+              "Encrypted": true,
+              "DeleteOnTermination": true
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "poolga-carrito"
+          }
+        ],
+        "UserData": {
+          "Fn::Base64": "#!/bin/bash\nset -eu\nfallocate -l 1G /swapfile\nchmod 600 /swapfile\nmkswap /swapfile\nswapon /swapfile\necho '/swapfile swap swap defaults 0 0' >> /etc/fstab\ndnf install -y docker\nsystemctl enable --now docker\nmkdir -p /usr/local/lib/docker/cli-plugins\ncurl -fsSL --retry 3 https://github.com/docker/compose/releases/download/v2.39.1/docker-compose-linux-x86_64 -o /usr/local/lib/docker/cli-plugins/docker-compose\nchmod +x /usr/local/lib/docker/cli-plugins/docker-compose\ndocker compose version\n"
+        }
+      },
+      "DependsOn": [
+        "Assoc",
+        "InternetRoute"
+      ]
+    },
+    "OrdenesSG": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Vpc"
+        },
+        "GroupDescription": "Ordenes",
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 22,
+            "ToPort": 22,
+            "CidrIp": {
+              "Ref": "AdminCIDR"
+            }
+          }
+        ]
+      }
+    },
+    "Ordenes": {
+      "Type": "AWS::EC2::Instance",
+      "Properties": {
+        "InstanceType": {
+          "Ref": "Tipo"
+        },
+        "ImageId": {
+          "Ref": "Imagen"
+        },
+        "KeyName": {
+          "Ref": "Llave"
+        },
+        "SubnetId": {
+          "Ref": "Subnet"
+        },
+        "PrivateIpAddress": "10.64.1.13",
+        "SecurityGroupIds": [
+          {
+            "Fn::GetAtt": [
+              "OrdenesSG",
+              "GroupId"
+            ]
+          }
+        ],
+        "MetadataOptions": {
+          "HttpTokens": "required"
+        },
+        "CreditSpecification": {
+          "CPUCredits": "standard"
+        },
+        "BlockDeviceMappings": [
+          {
+            "DeviceName": "/dev/xvda",
+            "Ebs": {
+              "VolumeSize": 12,
+              "VolumeType": "gp3",
+              "Encrypted": true,
+              "DeleteOnTermination": true
+            }
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "poolga-ordenes"
+          }
+        ],
+        "UserData": {
+          "Fn::Base64": "#!/bin/bash\nset -eu\nfallocate -l 1G /swapfile\nchmod 600 /swapfile\nmkswap /swapfile\nswapon /swapfile\necho '/swapfile swap swap defaults 0 0' >> /etc/fstab\ndnf install -y docker\nsystemctl enable --now docker\nmkdir -p /usr/local/lib/docker/cli-plugins\ncurl -fsSL --retry 3 https://github.com/docker/compose/releases/download/v2.39.1/docker-compose-linux-x86_64 -o /usr/local/lib/docker/cli-plugins/docker-compose\nchmod +x /usr/local/lib/docker/cli-plugins/docker-compose\ndocker compose version\n"
+        }
+      },
+      "DependsOn": [
+        "Assoc",
+        "InternetRoute"
+      ]
+    },
+    "CarritoToCatalogo": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Fn::GetAtt": [
+            "CatalogoSG",
+            "GroupId"
+          ]
+        },
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "CarritoSG",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 8101,
+        "ToPort": 8101
+      }
+    },
+    "OrdenesToCatalogo": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Fn::GetAtt": [
+            "CatalogoSG",
+            "GroupId"
+          ]
+        },
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "OrdenesSG",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 8101,
+        "ToPort": 8101
+      }
+    },
+    "CatalogoToCarrito": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Fn::GetAtt": [
+            "CarritoSG",
+            "GroupId"
+          ]
+        },
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "CatalogoSG",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 8102,
+        "ToPort": 8102
+      }
+    },
+    "OrdenesToCarrito": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Fn::GetAtt": [
+            "CarritoSG",
+            "GroupId"
+          ]
+        },
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "OrdenesSG",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 8102,
+        "ToPort": 8102
+      }
+    },
+    "CatalogoToOrdenes": {
+      "Type": "AWS::EC2::SecurityGroupIngress",
+      "Properties": {
+        "GroupId": {
+          "Fn::GetAtt": [
+            "OrdenesSG",
+            "GroupId"
+          ]
+        },
+        "SourceSecurityGroupId": {
+          "Fn::GetAtt": [
+            "CatalogoSG",
+            "GroupId"
+          ]
+        },
+        "IpProtocol": "tcp",
+        "FromPort": 8103,
+        "ToPort": 8103
+      }
+    }
+  },
+  "Outputs": {
+    "Catalogo": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Catalogo",
+          "PublicIp"
+        ]
+      }
+    },
+    "Carrito": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Carrito",
+          "PublicIp"
+        ]
+      }
+    },
+    "Ordenes": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Ordenes",
+          "PublicIp"
+        ]
+      }
+    }
+  }
+}

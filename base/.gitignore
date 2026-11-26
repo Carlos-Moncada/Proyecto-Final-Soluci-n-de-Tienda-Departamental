@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env_example
+*.pem
+*.key
+.venv/
+__pycache__/
+.local/
+*.tar.gz
+*.log
