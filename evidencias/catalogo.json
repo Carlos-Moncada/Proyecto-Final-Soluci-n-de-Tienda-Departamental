@@ -1,0 +1,178 @@
+{
+  "servicio": "catalogo",
+  "inicio_utc": "2026-11-26T02:36:25.972945+00:00",
+  "plataforma": "Windows",
+  "python": "3.12.14",
+  "fastapi": "0.116.1",
+  "sku": "CAM-POLO-M",
+  "api_activa": "app.catalogo",
+  "vecinos": "doble HTTP laboratorio.apoyo",
+  "http": [
+    {
+      "metodo": "GET",
+      "ruta": "/health",
+      "estado": 200,
+      "respuesta": {
+        "estado": "ok"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/productos?categoria=Caballeros&maximo=70000",
+      "estado": 200,
+      "respuesta": [
+        {
+          "_id": "CAM-POLO-M",
+          "atributos": {
+            "talla": "M"
+          },
+          "categoria": "Caballeros",
+          "nombre": "Camisa Polo Caballero M",
+          "precio_centavos": 69900
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/productos/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "_id": "CAM-POLO-M",
+        "atributos": {
+          "talla": "M"
+        },
+        "categoria": "Caballeros",
+        "nombre": "Camisa Polo Caballero M",
+        "precio_centavos": 69900
+      },
+      "x_cache": "MISS"
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/productos/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "_id": "CAM-POLO-M",
+        "atributos": {
+          "talla": "M"
+        },
+        "categoria": "Caballeros",
+        "nombre": "Camisa Polo Caballero M",
+        "precio_centavos": 69900
+      },
+      "x_cache": "HIT"
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/productos/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "actualizado": "CAM-POLO-M"
+      },
+      "enviado": {
+        "atributos": {
+          "talla": "M"
+        },
+        "categoria": "Caballeros",
+        "nombre": "Camisa Polo Caballero M",
+        "precio_centavos": 69800
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/productos/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "_id": "CAM-POLO-M",
+        "atributos": {
+          "talla": "M"
+        },
+        "categoria": "Caballeros",
+        "nombre": "Camisa Polo Caballero M",
+        "precio_centavos": 69800
+      },
+      "x_cache": "MISS"
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/productos/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "actualizado": "CAM-POLO-M"
+      },
+      "enviado": {
+        "atributos": {
+          "talla": "M"
+        },
+        "categoria": "Caballeros",
+        "nombre": "Camisa Polo Caballero M",
+        "precio_centavos": 69900
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/productos/CAM-POLO-M/resenas",
+      "estado": 201,
+      "respuesta": {
+        "_id": "9a1a124c-d0be-412d-b776-328e01f8fd87",
+        "sku": "CAM-POLO-M",
+        "cliente": "4433da6d-82fa-41a2-9d08-2040a0efae15",
+        "fecha": "2026-11-26T02:36:26.602094+00:00",
+        "estrellas": 5,
+        "texto": "La talla coincide."
+      },
+      "enviado": {
+        "estrellas": 5,
+        "texto": "La talla coincide."
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/productos/CAM-POLO-M/resenas",
+      "estado": 200,
+      "respuesta": [
+        {
+          "_id": "9a1a124c-d0be-412d-b776-328e01f8fd87",
+          "sku": "CAM-POLO-M",
+          "cliente": "4433da6d-82fa-41a2-9d08-2040a0efae15",
+          "fecha": "2026-11-26T02:36:26.602000",
+          "estrellas": 5,
+          "texto": "La talla coincide."
+        }
+      ]
+    }
+  ],
+  "almacenamiento": {
+    "mongodb": "9.0.4",
+    "redis": "8.10.3",
+    "ttl_detalle_s": 60,
+    "rechazos_jsonSchema": {
+      "productos": 121,
+      "resenas": 121
+    },
+    "indices": {
+      "productos": [
+        "_id_",
+        "categoria_1_precio_centavos_1",
+        "precio_centavos_1"
+      ],
+      "resenas": [
+        "_id_",
+        "sku_1_fecha_-1"
+      ]
+    }
+  },
+  "fin_utc": "2026-11-26T02:36:26.652553+00:00",
+  "resultado": "aprobado",
+  "aislamiento": {
+    "metodo": "Procesos locales iniciados y detenidos por turno",
+    "puertos_api_escuchando": {
+      "catalogo": true,
+      "carrito": false,
+      "ordenes": false
+    },
+    "puerto_apoyo_http": 18190,
+    "docker": false
+  },
+  "sha256_modulo": "d253c1728026829a12c47d5ea7cb522ef8646d521785e638a06bc566c41f1e6d"
+}
