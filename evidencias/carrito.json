@@ -1,0 +1,137 @@
+{
+  "servicio": "carrito",
+  "inicio_utc": "2026-11-26T02:36:51.199086+00:00",
+  "plataforma": "Windows",
+  "python": "3.12.14",
+  "fastapi": "0.116.1",
+  "sku": "CAM-POLO-M",
+  "api_activa": "app.carrito",
+  "vecinos": "doble HTTP laboratorio.apoyo",
+  "http": [
+    {
+      "metodo": "GET",
+      "ruta": "/health",
+      "estado": 200,
+      "respuesta": {
+        "estado": "ok"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/sesiones",
+      "estado": 201,
+      "respuesta": {
+        "token": "[omitido]",
+        "cliente": "a9e7c31b-77a0-4273-86a3-cd83ed46227e",
+        "expira_en": 86400
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/sesion",
+      "estado": 200,
+      "respuesta": {
+        "cliente": "a9e7c31b-77a0-4273-86a3-cd83ed46227e"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/",
+      "estado": 401,
+      "respuesta": {
+        "detail": "Se requiere un token de sesión"
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/items/no-existe",
+      "estado": 404,
+      "respuesta": {
+        "detail": "SKU ausente en el contrato de prueba"
+      },
+      "enviado": {
+        "cantidad": 1
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/items/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "version": "669fd2d8-0e96-462d-aba5-09e2eb5082e9",
+        "items": {
+          "CAM-POLO-M": 1
+        },
+        "en_compra": false
+      },
+      "enviado": {
+        "cantidad": 1
+      }
+    },
+    {
+      "metodo": "PUT",
+      "ruta": "/items/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "version": "5ff72b79-7fba-4f81-898f-3d2d1d670293",
+        "items": {
+          "CAM-POLO-M": 3
+        },
+        "en_compra": false
+      },
+      "enviado": {
+        "cantidad": 3
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/",
+      "estado": 200,
+      "respuesta": {
+        "version": "5ff72b79-7fba-4f81-898f-3d2d1d670293",
+        "items": {
+          "CAM-POLO-M": 3
+        },
+        "en_compra": false
+      }
+    },
+    {
+      "metodo": "DELETE",
+      "ruta": "/items/CAM-POLO-M",
+      "estado": 200,
+      "respuesta": {
+        "version": "24f1e12c-498c-4637-93a9-6ab6a75d2ba1",
+        "items": {},
+        "en_compra": false
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/",
+      "estado": 200,
+      "respuesta": {
+        "version": "24f1e12c-498c-4637-93a9-6ab6a75d2ba1",
+        "items": {},
+        "en_compra": false
+      }
+    }
+  ],
+  "almacenamiento": {
+    "redis": "8.10.3",
+    "ttl_sesion_s": 86400,
+    "ttl_carrito_s": 1800
+  },
+  "fin_utc": "2026-11-26T02:36:51.642591+00:00",
+  "resultado": "aprobado",
+  "aislamiento": {
+    "metodo": "Procesos locales iniciados y detenidos por turno",
+    "puertos_api_escuchando": {
+      "catalogo": false,
+      "carrito": true,
+      "ordenes": false
+    },
+    "puerto_apoyo_http": 18190,
+    "docker": false
+  },
+  "sha256_modulo": "c9efde1c124b14e4dc22b22a4886cacf3cf7f17a129734848f3aae00520214b0"
+}
