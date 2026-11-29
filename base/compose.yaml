@@ -1,0 +1,99 @@
+name: poolga
+services:
+  catalogo:
+    profiles: [catalogo]
+    build: .
+    restart: unless-stopped
+    environment:
+      SERVICE: catalogo
+      ROOT_PATH: /catalogo
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://cache:6379
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?configure .env}
+      CARRITO_URL: ${CARRITO_URL:-http://carrito:8000}
+    networks: [apis, productos]
+    ports: ["${BIND_CATALOGO:-127.0.0.1}:8101:8000"]
+    depends_on: [mongo, cache]
+  mongo:
+    profiles: [catalogo]
+    image: mongo:8.0
+    command: [mongod, --wiredTigerCacheSizeGB, "0.25"]
+    restart: unless-stopped
+    networks: [productos]
+    volumes: [mongo:/data/db]
+  cache:
+    profiles: [catalogo]
+    image: redis:7-alpine
+    command: [redis-server, --maxmemory, 48mb, --maxmemory-policy, allkeys-lru]
+    restart: unless-stopped
+    networks: [productos]
+  carrito:
+    profiles: [carrito]
+    build: .
+    restart: unless-stopped
+    environment:
+      SERVICE: carrito
+      ROOT_PATH: /carrito
+      REDIS_URL: redis://sesiones:6379
+      CATALOGO_URL: ${CATALOGO_URL:-http://catalogo:8000}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?configure .env}
+    networks: [apis, usuarios]
+    ports: ["${BIND_CARRITO:-127.0.0.1}:8102:8000"]
+    depends_on: [sesiones]
+  sesiones:
+    profiles: [carrito]
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes", --appendfsync, always]
+    restart: unless-stopped
+    networks: [usuarios]
+    volumes: [redis:/data]
+  ordenes:
+    profiles: [ordenes]
+    build: .
+    restart: unless-stopped
+    environment:
+      SERVICE: ordenes
+      ROOT_PATH: /ordenes
+      DATABASE_URL: postgresql://tienda:${POSTGRES_PASSWORD:?configure .env}@postgres/tienda
+      CATALOGO_URL: ${CATALOGO_URL:-http://catalogo:8000}
+      CARRITO_URL: ${CARRITO_URL:-http://carrito:8000}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    networks: [apis, ventas]
+    ports: ["${BIND_ORDENES:-127.0.0.1}:8103:8000"]
+    depends_on: [postgres]
+  postgres:
+    profiles: [ordenes]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [postgres:/var/lib/postgresql/data]
+    networks: [ventas]
+  entrada:
+    profiles: [catalogo]
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports: ["${GATEWAY_BIND:-127.0.0.1:8080}:8080"]
+    volumes:
+      - ./infra/nginx.template:/etc/nginx/templates/default.conf.template:ro
+      - ./infra:/run/tienda:ro
+    environment:
+      CATALOGO_URL: ${CATALOGO_URL:-http://catalogo:8000}
+      CARRITO_URL: ${CARRITO_URL:-http://carrito:8000}
+      ORDENES_URL: ${ORDENES_URL:-http://ordenes:8000}
+      LISTEN_OPTIONS: ${LISTEN_OPTIONS:-}
+      TLS_CONFIG: ${TLS_CONFIG:-}
+    networks: [apis]
+volumes:
+  mongo:
+  redis:
+  postgres:
+networks:
+  apis:
+  productos:
+    internal: true
+  usuarios:
+    internal: true
+  ventas:
+    internal: true

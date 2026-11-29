@@ -1,0 +1,84 @@
+x-api: &api
+  build: ./base
+  volumes:
+    - ./laboratorio:/app/laboratorio:ro
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+    interval: 3s
+    timeout: 5s
+    retries: 30
+  restart: on-failure:5
+
+services:
+  catalogo:
+    <<: *api
+    ports: ["127.0.0.1:18101:8000"]
+    environment:
+      SERVICE: catalogo
+      MONGO_URL: mongodb://mongo:27017
+      REDIS_URL: redis://redis-cache:6379
+      CARRITO_URL: http://apoyo:9000
+      APOYO_URL: http://apoyo:9000
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Configure el laboratorio}
+    depends_on:
+      mongo: {condition: service_healthy}
+      redis-cache: {condition: service_healthy}
+      apoyo: {condition: service_started}
+  carrito:
+    <<: *api
+    ports: ["127.0.0.1:18102:8000"]
+    environment:
+      SERVICE: carrito
+      REDIS_URL: redis://redis-carrito:6379
+      CATALOGO_URL: http://apoyo:9000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:?Configure el laboratorio}
+    depends_on:
+      redis-carrito: {condition: service_healthy}
+      apoyo: {condition: service_started}
+  ordenes:
+    <<: *api
+    ports: ["127.0.0.1:18103:8000"]
+    environment:
+      SERVICE: ordenes
+      DATABASE_URL: postgresql://tienda:${POSTGRES_PASSWORD:?Configure el laboratorio}@postgres/tienda
+      CARRITO_URL: http://apoyo:9000
+      CATALOGO_URL: http://apoyo:9000
+      APOYO_URL: http://apoyo:9000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    depends_on:
+      postgres: {condition: service_healthy}
+      apoyo: {condition: service_started}
+  apoyo:
+    build: ./base
+    volumes:
+      - ./laboratorio:/app/laboratorio:ro
+    command: ["uvicorn", "laboratorio.apoyo:api", "--host", "0.0.0.0", "--port", "9000"]
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+  mongo:
+    image: mongo:8.0
+    command: [mongod, --wiredTigerCacheSizeGB, "0.25"]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 4s
+      timeout: 5s
+      retries: 25
+  redis-cache: &redis
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  redis-carrito:
+    <<: *redis
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tienda"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

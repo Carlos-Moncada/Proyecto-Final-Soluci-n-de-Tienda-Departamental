@@ -1,0 +1,17 @@
+server {
+  listen 8080 ${LISTEN_OPTIONS};
+  ${TLS_CONFIG}
+  proxy_connect_timeout 3s;
+  proxy_read_timeout 20s;
+  proxy_intercept_errors on;
+  error_page 502 504 = @offline;
+  location @offline {
+    default_type application/json;
+    return 503 '{"detail":"Servicio temporalmente fuera de servicio"}';
+  }
+  location ^~ /carrito/interno/ { return 404; }
+  location /catalogo/ { proxy_pass ${CATALOGO_URL}/; }
+  location /carrito/ { proxy_pass ${CARRITO_URL}/; }
+  location /ordenes/ { proxy_pass ${ORDENES_URL}/; }
+  location = / { return 302 /catalogo/docs; }
+}
