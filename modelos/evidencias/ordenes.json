@@ -1,0 +1,91 @@
+{
+  "servicio": "ordenes",
+  "inicio_utc": "2026-11-26T02:37:14.812206+00:00",
+  "plataforma": "Windows",
+  "python": "3.12.14",
+  "fastapi": "0.116.1",
+  "sku": "CAM-POLO-M",
+  "api_activa": "app.ordenes",
+  "vecinos": "doble HTTP laboratorio.apoyo",
+  "http": [
+    {
+      "metodo": "GET",
+      "ruta": "/health",
+      "estado": 200,
+      "respuesta": {
+        "estado": "ok"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/historial",
+      "estado": 200,
+      "respuesta": []
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/confirmar/177f9707-e2b7-4c2c-932e-19d9fff5bfa8",
+      "estado": 200,
+      "respuesta": {
+        "orden": "177f9707-e2b7-4c2c-932e-19d9fff5bfa8",
+        "estado": "confirmada"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/confirmar/177f9707-e2b7-4c2c-932e-19d9fff5bfa8",
+      "estado": 200,
+      "respuesta": {
+        "orden": "177f9707-e2b7-4c2c-932e-19d9fff5bfa8",
+        "estado": "confirmada"
+      }
+    },
+    {
+      "metodo": "POST",
+      "ruta": "/confirmar/961b1c75-5f5b-4db1-a8f1-ade375deef8a",
+      "estado": 409,
+      "respuesta": {
+        "detail": "Existencias insuficientes para CAM-POLO-M"
+      }
+    },
+    {
+      "metodo": "GET",
+      "ruta": "/historial",
+      "estado": 200,
+      "respuesta": [
+        {
+          "id": "177f9707-e2b7-4c2c-932e-19d9fff5bfa8",
+          "fecha": "2026-11-25T20:37:15.575364-06:00",
+          "total_centavos": 139800,
+          "items": [
+            {
+              "sku": "CAM-POLO-M",
+              "cantidad": 2,
+              "precio_centavos": 69900
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "almacenamiento": {
+    "postgresql": "16.4",
+    "stock_inicial": 50,
+    "stock_tras_venta_y_reintento": 48,
+    "stock_tras_rechazo": 48,
+    "encabezados_de_compra_rechazada": 0
+  },
+  "fin_utc": "2026-11-26T02:37:16.447675+00:00",
+  "resultado": "aprobado",
+  "aislamiento": {
+    "metodo": "Procesos locales iniciados y detenidos por turno",
+    "puertos_api_escuchando": {
+      "catalogo": false,
+      "carrito": false,
+      "ordenes": true
+    },
+    "puerto_apoyo_http": 18190,
+    "docker": false
+  },
+  "sha256_modulo": "81dc90784d4a856a5371b1843814ecca56a457a35998cf7df115783df04d5cb0"
+}
