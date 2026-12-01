@@ -4,7 +4,7 @@ import secrets
 from uuid import UUID, uuid4
 from urllib.parse import quote
 from fastapi import Depends, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, SecretStr
 from redis.exceptions import WatchError
 from app.common import application, bearer, internal, redis_client, remote
 
@@ -24,6 +24,48 @@ def session_key(token):
     return "sesion:" + hashlib.sha256(token.encode()).hexdigest()
 
 
+class Credenciales(BaseModel):
+    usuario: str = Field(min_length=3, max_length=40, pattern=r"^[a-zA-Z0-9_.-]+$")
+    clave: SecretStr = Field(min_length=10, max_length=128)
+
+
+def password_hash(password, salt):
+    return hashlib.scrypt(password.get_secret_value().encode(), salt=salt, n=16384, r=8, p=1).hex()
+
+
+@api.post("/cuentas", status_code=201)
+def register(body: Credenciales):
+    salt = secrets.token_bytes(16)
+    account = {"id": str(uuid4()), "sal": salt.hex(), "hash": password_hash(body.clave, salt)}
+    if not db.set("cuenta:" + body.usuario.lower(), json.dumps(account), nx=True):
+        raise HTTPException(409, "Ese nombre de usuario ya está ocupado")
+    return {"estado": "creada"}
+
+
+@api.post("/login")
+def login(body: Credenciales):
+    name = body.usuario.lower()
+    attempts = db.eval("""local n = redis.call('INCR', KEYS[1])
+        if n == 1 then redis.call('EXPIRE', KEYS[1], 300) end
+        return n""", 1, "intentos:" + name)
+    if attempts > 15:
+        raise HTTPException(429, "Demasiados intentos. Vuelve en cinco minutos")
+    account = json.loads(db.get("cuenta:" + name) or "{}")
+    digest = password_hash(body.clave, bytes.fromhex(account.get("sal", "00" * 16)))
+    if not secrets.compare_digest(digest, account.get("hash", "")):
+        raise HTTPException(401, "Usuario o contraseña incorrectos")
+    token = secrets.token_urlsafe(32)
+    db.setex(session_key(token), SESSION_TTL, "cuenta:" + account["id"])
+    db.delete("intentos:" + name)
+    return {"token": token, "cliente": account["id"]}
+
+
+@api.delete("/sesion")
+def logout(authorization: str = Depends(bearer)):
+    db.delete(session_key(authorization.split(" ", 1)[1]))
+    return {"estado": "cerrada"}
+
+
 @api.post("/sesiones", status_code=201)
 def start():
     token, cliente = secrets.token_urlsafe(32), str(uuid4())
@@ -31,7 +73,7 @@ def start():
     return {"token": token, "cliente": cliente, "expira_en": SESSION_TTL}
 
 
-def identity(authorization: str = Depends(bearer)):
+def principal(authorization: str = Depends(bearer)):
     scheme, _, token = authorization.partition(" ")
     cliente = db.get(session_key(token)) if scheme.lower() == "bearer" and token else None
     if not cliente:
@@ -39,9 +81,13 @@ def identity(authorization: str = Depends(bearer)):
     return cliente
 
 
+def identity(cliente=Depends(principal)):
+    return cliente.removeprefix("cuenta:")
+
+
 @api.get("/sesion")
-def session(cliente=Depends(identity)):
-    return {"cliente": cliente}
+def session(cliente=Depends(principal)):
+    return {"cliente": cliente.removeprefix("cuenta:"), "autenticado": cliente.startswith("cuenta:")}
 
 
 def empty():

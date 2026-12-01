@@ -5,6 +5,7 @@ from threading import Barrier
 from time import perf_counter, sleep
 import os
 import subprocess
+import secrets
 import httpx
 
 CAT, CART, ORD = [os.getenv(key, f"http://127.0.0.1:{port}") for key, port in
@@ -20,7 +21,9 @@ def request(method, url, code=200, **kwargs):
 
 
 def guest():
-    token = request("POST", CART+"/sesiones", 201)["token"]
+    credentials = {"usuario": "prueba_" + secrets.token_hex(8), "clave": secrets.token_urlsafe(24)}
+    request("POST", CART+"/cuentas", 201, json=credentials)
+    token = request("POST", CART+"/login", json=credentials)["token"]
     return {"Authorization": "Bearer " + token}
 
 
