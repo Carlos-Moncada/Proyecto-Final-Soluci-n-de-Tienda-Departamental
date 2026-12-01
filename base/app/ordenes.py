@@ -34,6 +34,12 @@ def identity(auth):
     return session["cliente"]
 
 
+@api.get("/inventario")
+def inventory():
+    with connect() as conn:
+        return {r["sku"]: r["stock"] for r in conn.execute("SELECT sku, stock FROM inventario")}
+
+
 def change_cart(cliente, version, action):
     return remote("POST", "CARRITO_URL", f"/interno/{cliente}/{version}/{action}",
                   headers={"X-Internal-Token": os.environ["INTERNAL_TOKEN"]})
