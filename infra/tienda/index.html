@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#49283e"><title>La Liver Poolga · Tienda departamental</title>
+  <link rel="icon" href="/marca.svg" type="image/svg+xml"><link rel="stylesheet" href="/tienda.css">
+  <script src="/tienda.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#catalogo">Ir al catálogo</a>
+<header><div class="header-inner wrap">
+  <a class="brand" href="/" aria-label="La Liver Poolga, inicio"><img src="/marca.svg" alt=""><span>La Liver <b>Poolga</b></span></a>
+  <nav aria-label="Navegación principal"><a class="current" href="#catalogo">Tienda</a><button id="orders">Mis compras</button><button id="account">Iniciar sesión</button></nav>
+  <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="Buscar productos" placeholder="Buscar productos…"></label>
+  <button class="bag" id="bag"><i data-icon="bag"></i><span>Mi bolsa</span><b id="count">0</b></button>
+</div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy"><p class="eyebrow"><span class="rule"></span> COLECCIÓN HOGAR</p>
+      <h1 id="hero-title">Tu espacio,<br><em>a tu estilo.</em></h1>
+      <p class="hero-desc">Sofás y recámaras para sentirte en casa.</p>
+      <button class="primary" id="home-dept">Explorar hogar <i data-icon="arrow"></i></button>
+    </div>
+    <img class="hero-photo" src="/media/sala.webp" alt="Sala de tonos cálidos con sofá, mesa de travertino y luz de la tarde" fetchpriority="high">
+  </section>
+  <section id="catalogo" aria-labelledby="catalog-title">
+    <div class="catalog-head"><div><p class="eyebrow"><span class="rule"></span> DEPARTAMENTOS</p><h2 id="catalog-title">Explora la tienda</h2></div>
+      <button class="outline" id="filters"><i data-icon="sliders"></i>Filtros<span id="filter-on" hidden> · 1</span></button>
+    </div>
+    <div class="catalog-tools"><div id="depts" class="chips" aria-label="Departamentos"></div>
+      <label class="sort"><i data-icon="sort"></i><select id="sort" aria-label="Ordenar productos"><option value="featured">Destacados</option><option value="low">Menor precio</option><option value="high">Mayor precio</option><option value="name">Nombre A–Z</option></select></label>
+    </div>
+    <p id="results" class="results" role="status">Cargando catálogo…</p>
+    <div class="grid" id="grid" aria-label="Productos"></div>
+  </section>
+</main>
+<footer><div class="wrap foot"><span class="foot-brand">La Liver Poolga</span><span>Tienda departamental · México · MXN</span><button id="health"><i data-icon="activity"></i>Estado de las API</button></div></footer>
+<dialog id="panel" aria-labelledby="panel-title"><div class="panel-head"><h2 id="panel-title"></h2><button class="circle" id="close" aria-label="Cerrar"><i data-icon="x"></i></button></div><div id="panel-body"></div></dialog>
+<div id="notice" role="status" class="notice" hidden></div>
+</body>
+</html>
